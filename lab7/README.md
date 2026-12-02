@@ -53,6 +53,3 @@ rezultat: zgodnie z oczekiwaniami
 
 
 
-## 
-oczekiwane:     
-rezultat:
