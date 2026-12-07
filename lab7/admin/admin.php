@@ -16,6 +16,16 @@ session_set_cookie_params([
 
 session_start();
 require_once  __DIR__."/cfg_admin.php";
+require_once __DIR__ . '/../vendor/autoload.php';
+$config = HTMLPurifier_Config::createDefault();
+$config->set('Core.Encoding', 'UTF-8');
+$config->set('HTML.SafeIframe', true);
+$config->set('URI.SafeIframeRegexp', '%^(https?:)?//(www\.youtube\.com/embed/|player\.vimeo\.com/video/)%');
+$config->set('Attr.AllowedClasses', null); 
+$config->set('Attr.EnableID', true);
+$purifier = new HTMLPurifier($config);
+
+
 function FormularzLogowania($username, $passwordhash){
 	if((!isset($_POST["login"]) || !isset($_POST["haslo"]) )&& !isset($_SESSION["admin_zalogowany"])){
 	//if(isset($_SESSION['admin_zalogowany'])){
@@ -225,9 +235,9 @@ if(isset($_POST["wybor"])){
 			else {$statusformularz = 0;}
 		if ($_POST["idformularz"]==1){$statusformularz = 1;}
 			
-
+	$oczyszczone = $purifier->purify($_POST["tresc"]);
 	$zapytanko = $pdo -> prepare("UPDATE page_list SET page_title =?,status=?,page_content=? WHERE id=?");
-	$zapytanko->execute([htmlspecialchars($_POST["tytul"]),$statusformularz,htmlspecialchars($_POST["tresc"]),$_POST["idformularz"]]);
+	$zapytanko->execute([htmlspecialchars($_POST["tytul"]),$statusformularz,$oczyszczone,$_POST["idformularz"]]);
 
 	}
 			catch(PDOException $e){echo "błąd zapytania   "; $odpowiedz = null;}}
@@ -241,9 +251,9 @@ if(isset($_POST["wybor"])){
 				$statusformularz = 1;
 			}
 			else {$statusformularz = 0;}
-
+		$oczyszczone = $purifier->purify($_POST["tresc"]);
 	$zapytanko = $pdo -> prepare("INSERT INTO page_list( alias, page_title, page_content, status)  VALUES(?,?,?,?)");
-	$zapytanko->execute([htmlspecialchars($_POST["alias"]),htmlspecialchars($_POST["tytul"]),htmlspecialchars($_POST["tresc"]),$statusformularz]);
+	$zapytanko->execute([htmlspecialchars($_POST["alias"]),htmlspecialchars($_POST["tytul"]),$oczyszczone,$statusformularz]);
 
 	}
 		catch(PDOException $e){echo "błąd zapytania   "; echo $e; $odpowiedz = null;}
